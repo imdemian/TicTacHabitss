@@ -17,8 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.example.tictachabitss.data.Habit
-import com.example.tictachabitss.data.HabitCategory
-import com.example.tictachabitss.data.Priority
 import com.example.tictachabitss.ui.components.HabitCard
 import com.example.tictachabitss.ui.components.ProgressCard
 import com.example.tictachabitss.ui.components.AddHabitDialog
@@ -26,13 +24,17 @@ import com.example.tictachabitss.ui.components.EditHabitDialog
 import viewmodel.HabitViewModel
 
 @Composable
-fun HabitListScreen(viewModel: HabitViewModel) {
+fun HabitListScreen(
+    viewModel: HabitViewModel,
+    onStatsClick: () -> Unit,
+) {
     val habits by viewModel.habits.collectAsState()
 
-    // Calcular valores reactivos basados directamente en la lista de hábitos
+    // Métricas de progreso
     val completedCount = habits.count { it.done }
     val totalCount = habits.size
-    val completionPercentage = if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
+    val completionPercentage =
+        if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
 
     var showAddDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
@@ -58,6 +60,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(top = 16.dp, bottom = 80.dp)
         ) {
+            // Título
             item {
                 Text(
                     text = "Mis Hábitos",
@@ -66,11 +69,31 @@ fun HabitListScreen(viewModel: HabitViewModel) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 8.dp),
+                        .padding(bottom = 4.dp),
                     textAlign = TextAlign.Center
                 )
             }
 
+            // Acceso a estadísticas
+            item {
+                Chip(
+                    onClick = onStatsClick,
+                    label = {
+                        Text(
+                            text = "Ver estadísticas",
+                            color = Color.White,
+                            style = MaterialTheme.typography.body2,
+                            textAlign = TextAlign.Center
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ChipDefaults.chipColors(
+                        backgroundColor = Color(0xFF424874)
+                    )
+                )
+            }
+
+            // Tarjeta de progreso
             item {
                 ProgressCard(
                     completionPercentage = completionPercentage,
@@ -79,6 +102,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
                 )
             }
 
+            // Lista de hábitos
             items(habits) { habit ->
                 HabitCard(
                     habit = habit,
@@ -92,7 +116,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
             }
         }
 
-        // Botón flotante para agregar hábitos
+        // Botón flotante (+)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -100,10 +124,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
                 .size(56.dp)
                 .background(
                     brush = Brush.radialGradient(
-                        colors = listOf(
-                            Color(0xFF667EEA),
-                            Color(0xFF764BA2)
-                        )
+                        colors = listOf(Color(0xFF667EEA), Color(0xFF764BA2))
                     ),
                     shape = CircleShape
                 )
@@ -118,7 +139,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
             )
         }
 
-        // Diálogo para agregar nuevos hábitos
+        // Diálogo: agregar
         if (showAddDialog) {
             AddHabitDialog(
                 onDismiss = { showAddDialog = false },
@@ -129,7 +150,7 @@ fun HabitListScreen(viewModel: HabitViewModel) {
             )
         }
 
-        // Diálogo para editar hábitos
+        // Diálogo: editar
         if (showEditDialog && habitToEdit != null) {
             EditHabitDialog(
                 habit = habitToEdit!!,
